@@ -162,13 +162,11 @@ jobs:
         run: |
           echo "Preparing a pre-changelog message..."
 
-          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater."
+          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater.\n\n"
       
           if [ -n "${{ github.event.inputs.custom_message }}" ]; then
             BODY="${{ github.event.inputs.custom_message }}\n${BODY}"
           fi
-
-          BODY="${BODY}\n\n"
 
           {
             echo "body<<EOF"
