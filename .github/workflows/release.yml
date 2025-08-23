@@ -39,7 +39,7 @@ jobs:
           path: artifacts/windows/executable
           allow_forks: false
 
-      - name: Download macOS Full Build
+      - name: Download Mac OS Full Build
         uses: dawidd6/action-download-artifact@v6
         with:
           workflow: macos.yml
@@ -47,7 +47,7 @@ jobs:
           path: artifacts/macos/full_build
           allow_forks: false
 
-      - name: Download macOS Executable
+      - name: Download Mac OS Executable
         uses: dawidd6/action-download-artifact@v6
         with:
           workflow: macos.yml
@@ -81,7 +81,7 @@ jobs:
           zip -r ../../../renamed/"Codename Engine-Windows.zip" *
           cd -
 
-          # macOS
+          # Mac OS
           mv artifacts/macos/executable/CodenameEngine renamed/update-mac
           cd artifacts/macos/full_build
           if [ -f CodenameEngine.tar.gz ]; then
@@ -112,7 +112,7 @@ jobs:
               -L 50 -q '.[] | select(.isPrerelease==false and .isDraft==false) | .tagName' | head -n 1)
 
             if [ -z "$BASE" ]; then
-              echo "No stable release found, resorting to prereleases"
+              echo "No stable release found, resorting to prereleases."
               BASE=$(gh release list --repo ${{ github.repository }} --json tagName,isDraft \
                 -L 1 -q '.[] | select(.isDraft==false) | .tagName')
             fi
@@ -122,7 +122,7 @@ jobs:
           fi
 
           if [ -z "$BASE" ]; then
-            echo "::error::No older release found; please make sure to have at least one older release containing the \`update-assets.zip\` file in order to generate the differences."
+            echo "No older release found; please make sure to have at least one older release containing the 'update-assets.zip' file in order to generate the differences."
             exit 1
           else
             echo "Base release: $BASE"
@@ -133,20 +133,26 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p update_assets_temp renamed
-          echo "Downloading assets from release ${{ steps.get_base_release.outputs.base_release }}"
-          gh release download "${{ steps.get_base_release.outputs.base_release }}" \
-            --repo ${{ github.repository }} \
-            --pattern "update-assets.zip" \
-            -D update_assets_temp
+          echo "Looking for 'update-assets.zip' from release '${{ steps.get_base_release.outputs.base_release }}'"
+          ASSETS=$(gh release view "${{ steps.get_base_release.outputs.base_release }}" \
+            --repo "${{ github.repository }}" \
+            --json assets \
+            | jq -r '.assets[].name')
 
-          if [ ! -f "update_assets_temp/update-assets.zip" ]; then
-            echo "::error ::No \`update-assets.zip\` file found in older release; please make sure to have this file in the older release in order to generate the differences."
-            exit 1
-          else
+          if echo "$ASSETS" | grep -xq "update-assets.zip"; then
+            mkdir -p update_assets_temp renamed
+            echo "Downloading assets from release '${{ steps.get_base_release.outputs.base_release }}'"
+            gh release download "${{ steps.get_base_release.outputs.base_release }}" \
+              --repo ${{ github.repository }} \
+              --pattern "update-assets.zip" \
+              -D update_assets_temp
+
             unzip -q update_assets_temp/update-assets.zip -d update_assets_temp
             cd update_assets_temp
             zip -r ../renamed/update-assets.zip assets
+          else
+            echo "No 'update-assets.zip' file found in release '${{ steps.get_base_release.outputs.base_release }}'; please make sure to have this file in that older release in order to generate the differences."
+            exit 1
           fi
 
       - name: Prepare pre-changelog message
@@ -155,7 +161,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "Preparing a pre-changelog message..."
-          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with \`update-\` as they're needed for the engine's internal autoupdater.\n"
+          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater.\n"
           
           if [ -n "${{ github.event.inputs.custom_message }}" ]; then
             BODY="${{ github.event.inputs.custom_message }}\n${BODY}"
