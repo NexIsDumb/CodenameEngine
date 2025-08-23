@@ -161,14 +161,21 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "Preparing a pre-changelog message..."
-          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater.\n"
-          
+
+          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater."
+      
           if [ -n "${{ github.event.inputs.custom_message }}" ]; then
             BODY="${{ github.event.inputs.custom_message }}\n${BODY}"
           fi
-      
-          echo "Final pre-changelog message: $BODY"
-          echo "body=$BODY" >> $GITHUB_OUTPUT
+
+          BODY="${BODY}\n\n"
+
+          {
+            echo "body<<EOF"
+            echo -e "$BODY"
+            echo "EOF"
+          } >> $GITHUB_OUTPUT
+          echo -e "Final pre-changelog message:\n$BODY"
 
       - name: Create GitHub Release with Assets
         uses: softprops/action-gh-release@v1
