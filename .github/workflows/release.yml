@@ -149,7 +149,7 @@ jobs:
 
             unzip -q update_assets_temp/update-assets.zip -d update_assets_temp
             cd update_assets_temp
-            zip -r ../renamed/update-assets.zip -i '*/assets/*'
+            zip -r ../renamed/update-assets.zip . -i assets
           else
             echo "No 'update-assets.zip' file found in release '${{ steps.get_base_release.outputs.base_release }}'; please make sure to have this file in that older release in order to generate the differences."
             exit 1
