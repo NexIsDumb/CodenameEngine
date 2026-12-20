@@ -1,6 +1,9 @@
 name: Test setup-haxe ARM
-on: workflow_dispatch
-
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/test-linuxarm.yml
 jobs:
   test:
     runs-on: ubuntu-26.04-arm
